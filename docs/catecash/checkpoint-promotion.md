@@ -28,14 +28,14 @@ workspace incident record.
    devnet verifier first, then peer, then miner to the container, one at a
    time. Preserve their separate state and RPC cookie directories as mounts.
    Confirm each reports `catecash-devnet`, the expected genesis and height
-   12,400 hash, logs checkpoint validation, and resumes sync. Confirm a new
+   15,600 hash, logs checkpoint validation, and resumes sync. Confirm a new
    block and agreement between the miner and verifier before continuing.
 3. Back up both testnet configurations, service units, and state. Move the
    first testnet node, then the second, one at a time. Confirm each reports
-   `catecash-testnet`, the expected genesis and height 11,600 hash, logs
+   `catecash-testnet`, the expected genesis and height 14,800 hash, logs
    checkpoint validation, and resumes sync. Confirm both agree on a new block
    and the node 2 Zaino gateway remains ready before continuing.
-4. Confirm the five hosted mainnet RPC nodes still agree on height 10,000 and
+4. Confirm the five hosted mainnet RPC nodes still agree on height 13,200 and
    report checkpoint validation. If promoting a new image on mainnet, back up
    each host and roll it out one at a time, checking chain identity, tip
    agreement, wallet gateway, and public seed links after each host.
@@ -109,3 +109,61 @@ Each host retains its previous unit or Compose file, live TOML, and stopped
 state in the restricted `/var/backups/catecash/checkpoints-2026-11-27/`
 directory. These archives include RPC cookie material and must remain on
 their hosts. The prior container images remain available for rollback.
+
+## Selected checkpoints (2026-11-28 UTC)
+
+| Network | New last checkpoint | Hash | Observed tip | Agreement |
+| --- | ---: | --- | ---: | --- |
+| Devnet | 15,600 | `00a7584697d13c05856073560fb63a6f8747ab7b4c3ee45f79bee7b8808efce3` | 16,984 | Miner, peer, and third verifier |
+| Testnet | 14,800 | `0020d7f5c01ec38801750081f553012354f5396b1a3970649e711be51377bce2` | 16,337 | Both hosted nodes |
+| Mainnet | 13,200 | `0009310c3bd18a77ed5fa345978d3572f8f02e192367b52a266143a218810d76` | 14,620 | All five hosted RPC nodes |
+
+Each intervening 400-block hash was checked against the same independent
+nodes. The genesis hashes and chain names matched each network's fixed
+identity. The new endpoints are 1,384, 1,537, and 1,420 blocks behind the
+observed tips, respectively. The focused `zebra-chain` tests passed locally.
+
+The dated ARM image `catecash-zebra:checkpoints-20261128-arm64` has image ID
+`sha256:0abab3f59b08b1f973f867bdbb8828f40f807e6ac7b1f8d008a7e68fa4b77ac4`
+and archive SHA-256
+`0905fc26fcfd4d29f9f11d636a8c3fcdc7068af338e7e20f20fd88b55a6126d8`.
+The x86 image `catecash-zebra:checkpoints-20261128-amd64` has image ID
+`sha256:a247b3f36150217264a93d8e79febd61567ef051964338a25eb7e454ef387b8d`
+and archive SHA-256
+`4bbadd10b9c0b97cab06938d4e5ffa0ef2742780a5a3092df90154272641bbf2`.
+Both images were built with `internal-miner`; each container's
+`zebrad --version` returned 7.1.0.
+
+Use the dated units and seed Compose file in
+`deploy/catecash-checkpoints-20261128/`. Follow the promotion gates above with
+the new checkpoint heights. Per-host backups, live validation, and dependent
+service checks are recorded below.
+
+## Rollout record (2026-11-28 UTC)
+
+- Devnet: the third verifier, peer, then miner moved to the new ARM image, each
+  with a stopped-state backup. All three logged checkpoint limit 15,600,
+  produced and accepted new blocks, and agreed at height 17,035 on
+  `04bea31ea01b713ebeba66176cb4a3919805a6638ee39d2202f40d49d60c3039`.
+- Testnet: node 1, then node 2 moved to the ARM image with separate backups.
+  Both logged checkpoint limit 14,800. A brief competing tip at height 16,370
+  converged without intervention; both later agreed at height 16,389 on
+  `00977f72796c97d2022b062cab4fab34181f9b6f31a01c96460aaacff72efada`.
+  Node 2's dependent Zaino service was restarted and reported ready.
+- Mainnet: miners 1 and 2, miners 3 and 4, then the wallet gateway moved one
+  at a time to the architecture-matched image with separate backups. The
+  gateway's dependent Zaino service was restarted and reported
+  `chain_state: Ready, grpc: Ready`. All five RPC nodes logged checkpoint limit
+  13,200 and agreed at height 14,673 on
+  `002481d189bb868167538bf37e714502f8917d75cbf8f4cdc86922a1eff94c4c`.
+  The three public seed containers then moved one at a time to the x86 image,
+  each with a separate stopped-state backup and checkpoint validation log.
+  All five RPC hosts reached all three public seeds over TCP.
+
+Public `GetLightdInfo` gRPC checks succeeded for the devnet, testnet, and
+mainnet wallet gateways after rollout. Every updated node and seed remained
+active; each host retained its prior unit or Compose file, live TOML copy,
+and nonempty stopped-state archive under the restricted
+`/var/backups/catecash/checkpoints-2026-11-28/` directory. Those archives
+include RPC cookie material and must remain on their hosts. Previous images
+remain available for rollback.

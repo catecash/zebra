@@ -16,13 +16,13 @@ fn catecash_devnet_and_testnet_checkpoints_match_settled_chains() {
     for (network, height, expected_hash) in [
         (
             Network::CatecashDevnet,
-            block::Height(12_400),
-            "062a494402a94a9ff3654b5599149230df2bbc929f29213402e8a1505b3b83b2",
+            block::Height(15_600),
+            "00a7584697d13c05856073560fb63a6f8747ab7b4c3ee45f79bee7b8808efce3",
         ),
         (
             Network::CatecashTestnet,
-            block::Height(11_600),
-            "01742b902bdfe63d4dd5cf79611d1895315287c493abffc3446120d7bc103ff6",
+            block::Height(14_800),
+            "0020d7f5c01ec38801750081f553012354f5396b1a3970649e711be51377bce2",
         ),
     ] {
         let checkpoints = network.checkpoint_list();
@@ -67,14 +67,14 @@ fn catecash_mainnet_candidate_identity_is_separate() {
         network.checkpoint_list().hash(block::Height::MIN),
         Some(network.genesis_hash())
     );
-    assert_eq!(network.checkpoint_list().max_height(), block::Height(10000));
+    assert_eq!(network.checkpoint_list().max_height(), block::Height(13200));
     assert_eq!(
         network
             .checkpoint_list()
-            .hash(block::Height(10000))
+            .hash(block::Height(13200))
             .unwrap()
             .to_string(),
-        "0036fdb6089d913ec44451ee9316bd5e12e6f20ebad29e6a8c300ee0d30732fd"
+        "0009310c3bd18a77ed5fa345978d3572f8f02e192367b52a266143a218810d76"
     );
     assert_eq!(NetworkUpgrade::current(&network, block::Height(1)), Nu7);
     assert_eq!(
