@@ -2,6 +2,8 @@
 
 # Catecash (CATE)
 
+[Get started with Codex](CODEX.md): installation, credentials, launch, and monitoring.
+
 > **Catecash development fork:** This repository is based on Zebra. The
 > [Catecash identity and network plan](docs/catecash/identity.md) defines the
 > proposed CATE coin, a dedicated devnet, and a
