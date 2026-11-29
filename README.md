@@ -23,6 +23,8 @@
 
 ## Getting Started
 
+[Get started with Codex](CODEX.md): installation, credentials, launch, and monitoring.
+
 You can run Zebra using our [Docker
 image](https://hub.docker.com/r/zfnd/zebra/tags) or you can install it manually.
 
