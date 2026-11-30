@@ -32,3 +32,18 @@ for identity, tip, peer, and post-activation checks.
 
 These observations are before the difficulty activation heights. The live
 boundary tests and mainnet activation are still pending.
+
+## Local test evidence
+
+- `cargo test -p zebra-state --lib --offline`: 254 passed, 3 ignored.
+- `cargo test -p zebra-chain catecash --lib --offline`: 19 passed.
+- `cargo test -p zebra-rpc catecash --lib --offline`: 6 passed.
+- The independent header checker reproduced 20 recent pre-activation targets
+  on each devnet, testnet, and local mainnet node tested, and reproduced the
+  synthetic NU7 boundary target `207ffffe`.
+- The full `zebra-rpc` library suite passed 172 tests and failed two unrelated
+  Zcash Regtest/Testnet tests. Both failures were reproduced on an untouched
+  pre-change worktree at `8d30e2e77`: `rpc_z_converttex_regtest` and
+  `test_rpc_response_data` (a stale NU6 Testnet snapshot). The initial
+  sandboxed run also had local-socket permission failures; those disappeared
+  when the suite was rerun with socket access.
