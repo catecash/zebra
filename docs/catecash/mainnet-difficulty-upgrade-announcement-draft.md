@@ -32,7 +32,8 @@ verify the first ten block headers against the published NU7 calculation and
 confirm the same tip as independent upgraded peers. The read-only checker is
 [`scripts/catecash-difficulty-cutover-check.py`](../../scripts/catecash-difficulty-cutover-check.py).
 
-For help or to report a fork, use **[PUBLIC SUPPORT CHANNEL]** and include
+For help or to report a fork, use the
+[Catecash Zebra GitHub issues](https://github.com/catecash/zebra/issues) and include
 your node version, height, tip hash, and peer count. Do not post RPC cookies,
 wallet keys, or other credentials.
 
