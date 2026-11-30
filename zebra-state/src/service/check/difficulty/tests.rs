@@ -107,6 +107,69 @@ fn catecash_mainnet_first_mineable_target_is_fixed_from_genesis() {
 }
 
 #[test]
+fn catecash_devnet_and_testnet_switch_to_nu7_difficulty_at_the_activation_height() {
+    let _init_guard = zebra_test::init();
+
+    for (network, activation_height) in [
+        (
+            Network::CatecashDevnet,
+            CATECASH_DEVNET_ZCASH_DIFFICULTY_HEIGHT,
+        ),
+        (
+            Network::CatecashTestnet,
+            CATECASH_TESTNET_ZCASH_DIFFICULTY_HEIGHT,
+        ),
+    ] {
+        let limit = network.target_difficulty_limit();
+        let history = || {
+            (0..MAX_POW_ADJUSTMENT_BLOCK_SPAN).map(|index| {
+                let seconds = if index == 0 {
+                    PREVIOUS_TIME
+                } else {
+                    PREVIOUS_TIME - 1 - (i64::try_from(index).unwrap() - 1) * 25
+                };
+                (
+                    limit.to_compact(),
+                    DateTime::from_timestamp(seconds, 0).unwrap(),
+                )
+            })
+        };
+        let candidate_time = DateTime::from_timestamp(PREVIOUS_TIME + 25, 0).unwrap();
+
+        let old_height = block::Height(activation_height - 1);
+        assert_eq!(pow_adjustment_block_span(&network, old_height), 2);
+        let old = AdjustedDifficulty::new_from_header_time(
+            candidate_time,
+            block::Height(old_height.0 - 1),
+            &network,
+            history(),
+        );
+        assert_ne!(old.expected_difficulty_threshold(), limit.to_compact());
+
+        let new_height = block::Height(activation_height);
+        assert_eq!(pow_adjustment_block_span(&network, new_height), 113);
+        let new = AdjustedDifficulty::new_from_header_time(
+            candidate_time,
+            block::Height(new_height.0 - 1),
+            &network,
+            history(),
+        );
+        // The inherited NU7 arithmetic rounds the compact limit down by one
+        // unit for this constant-rate history with one one-second gap.
+        assert_eq!(
+            new.expected_difficulty_threshold(),
+            CompactDifficulty::from_hex("207ffffe").unwrap()
+        );
+    }
+
+    // The mainnet rule must not change during the devnet and testnet rehearsals.
+    assert_eq!(
+        pow_adjustment_block_span(&Network::CatecashMainnet, block::Height(27_000)),
+        2
+    );
+}
+
+#[test]
 fn nu7_testnet_pow_limit_mean_does_not_overflow() {
     let _init_guard = zebra_test::init();
     let network = testnet(NU7_HEIGHT);

@@ -24,6 +24,26 @@ mod tests;
 /// `PoWMedianBlockSpan` in the Zcash specification.
 pub const POW_MEDIAN_BLOCK_SPAN: usize = 11;
 
+/// Heights where Catecash returns to the inherited NU7 difficulty rule.
+///
+/// Mainnet remains on its existing rule until the devnet and testnet cutovers
+/// have been validated and a separate mainnet activation height is released.
+const CATECASH_DEVNET_ZCASH_DIFFICULTY_HEIGHT: u32 = 26_000;
+const CATECASH_TESTNET_ZCASH_DIFFICULTY_HEIGHT: u32 = 27_000;
+
+fn uses_catecash_digishield(network: &Network, height: block::Height) -> bool {
+    if height.0 < 2 {
+        return false;
+    }
+
+    match network {
+        Network::CatecashDevnet => height.0 < CATECASH_DEVNET_ZCASH_DIFFICULTY_HEIGHT,
+        Network::CatecashTestnet => height.0 < CATECASH_TESTNET_ZCASH_DIFFICULTY_HEIGHT,
+        Network::CatecashMainnet => true,
+        _ => false,
+    }
+}
+
 /// The largest overall block span used for adjusting Zcash block difficulty.
 ///
 /// `PoWAveragingWindow(height) + PoWMedianBlockSpan` in the Zcash specification, for the height
@@ -41,7 +61,7 @@ pub const MAX_POW_ADJUSTMENT_BLOCK_SPAN: usize = MAX_POW_AVERAGING_WINDOW + POW_
 ///
 /// `PoWAveragingWindow(height) + PoWMedianBlockSpan` in the Zcash specification.
 pub fn pow_adjustment_block_span(network: &Network, height: block::Height) -> usize {
-    if network.is_catecash() && height.0 >= 2 {
+    if uses_catecash_digishield(network, height) {
         return 2;
     }
     NetworkUpgrade::averaging_window_for_height(network, height) + POW_MEDIAN_BLOCK_SPAN
@@ -215,7 +235,7 @@ impl AdjustedDifficulty {
     /// Implements `ThresholdBits` from the Zcash specification, and the Testnet
     /// minimum difficulty adjustment from ZIPs 205 and 208.
     pub fn expected_difficulty_threshold(&self) -> CompactDifficulty {
-        if self.network.is_catecash() && self.candidate_height.0 >= 2 {
+        if uses_catecash_digishield(&self.network, self.candidate_height) {
             // The existing height-one block was mined under Zebra's previous
             // threshold rule. Activate DigiShield only from height two.
             let times = self.relevant_times.as_slice();
