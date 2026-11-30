@@ -37,6 +37,14 @@ ready to follow the same rule.
    rule is still active. At the activation block, verify every node accepts the
    same block and the wallet gateway continues indexing.
 
+The read-only independent checker at
+[`scripts/catecash-difficulty-cutover-check.py`](../../scripts/catecash-difficulty-cutover-check.py)
+recalculates recent header targets from RPC data. It exits with status 2 until
+at least ten post-activation headers pass. Run it against each node and compare
+their `bestblockhash` values. Before activation, use
+`--minimum-post-blocks 0` only to check the old-rule headers; that is not a
+cutover pass.
+
 If any node diverges or the full test fails, stop promotion. Before the
 activation height, restore the previous image and state backup. After
 activation, reverting consensus requires another coordinated upgrade; do not
