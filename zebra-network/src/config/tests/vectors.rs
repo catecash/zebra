@@ -50,6 +50,7 @@ fn catecash_networks_use_their_seeds_only_when_defaults_are_present() {
             "78.18.11.188:34333".to_string(),
             "178.105.239.117:34333".to_string(),
             "2.31.179.185:34333".to_string(),
+            "136.87.24.251:34333".to_string(),
         ]
         .into()
     );
