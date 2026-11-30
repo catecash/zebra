@@ -12,3 +12,23 @@ promote node 1, then node 2. Keep each host's current unit, config, and state
 backup for rollback before activation. Follow
 [`zcash-difficulty-cutover.md`](../../docs/catecash/zcash-difficulty-cutover.md)
 for identity, tip, peer, and post-activation checks.
+
+## Staging record (2026-11-30 UTC)
+
+- Devnet: the verifier, peer, and miner were moved to the checksum-matched
+  image in that order, with separate stopped-state backups under
+  `/var/backups/catecash/zcash-difficulty-20261130/`. All three agreed at
+  height 24,622 on
+  `058771a3eb77d1acaf0317fd631db1cc745d21031c702124d3faf650d33362cd`
+  after the rolling restarts. The miner briefly had no peers during reconnect,
+  then reported a peer and resumed block production.
+- Testnet: node 1 and node 2 were moved to the same ARM image, with stopped
+  backups under `/var/backups/catecash/zcash-difficulty-20261130/` on each
+  host. Both agreed at height 24,031 on
+  `011f38fff8109b6a4418b52ed02d70ca831774cf1eb49784d968546224c29376`.
+  Zaino on node 2 restarted after Zebra and logged `chain_state: Ready` and
+  `grpc: Ready`. Both nodes and the public explorer subsequently reached
+  height 24,034.
+
+These observations are before the difficulty activation heights. The live
+boundary tests and mainnet activation are still pending.
