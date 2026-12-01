@@ -1,7 +1,7 @@
 # Mainnet NU7 difficulty candidate rollout
 
-These unit and Compose files select the staged `mainnet-nu7-26500` image.
-They are **not installed on any host**. Height 26,500 is a candidate and must
+These unit and Compose files select the staged `mainnet-nu7-25250` image.
+They are **not installed on any host**. Height 25,250 is a candidate and must
 be rechecked against live mainnet and testnet tips before promotion. The
 [candidate record](../../docs/catecash/mainnet-difficulty-upgrade-candidate.md)
 has source, image, archive, checksum, and staging evidence.
@@ -14,8 +14,8 @@ has source, image, archive, checksum, and staging evidence.
 2. Verify the selected mainnet height is still sufficiently far ahead for
    public notice, artifact distribution, and a rolling deployment. If not,
    increase the height in source and checker, rebuild both images, and replace
-   the staged candidate. A two-hour notice window was requested, but the
-   observed external peers may need more time to upgrade.
+   the staged candidate. The owner requested an accelerated rollout; confirm
+   the known operators can upgrade before the activation block.
 3. Publish a release with exact source commit and both architecture hashes.
    Verify the announcement from an unauthenticated client and check all
    participating operators have the matching release.
@@ -35,7 +35,7 @@ wallet gateway after each step. Keep the existing state mounts and nonsecret
 configuration unchanged. Stop if nodes disagree or the remaining height is
 insufficient to finish before activation.
 
-At height 26,500, independently recalculate the first ten new-rule headers on
+At height 25,250, independently recalculate the first ten new-rule headers on
 all RPC nodes and confirm the same hashes and continuing block production.
 Check the gateway and explorer still index the common chain. After activation,
 do not return a single node to the old-rule image.
