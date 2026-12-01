@@ -11,7 +11,11 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 
-ACTIVATIONS = {"catecash-devnet": 26_000, "catecash-testnet": 27_000}
+ACTIVATIONS = {
+    "catecash-devnet": 26_000,
+    "catecash-testnet": 27_000,
+    "catecash-mainnet": 26_500,
+}
 POW_LIMITS = {
     "catecash-devnet": int("7fffff" + "00" * 29, 16),
     "catecash-testnet": int("7fffff" + "00" * 29, 16),
@@ -87,7 +91,7 @@ def main():
     args = parser.parse_args()
     activation = args.activation_height or ACTIVATIONS.get(args.network)
     if activation is None or activation < 114:
-        parser.error("a mainnet activation height of at least 114 is required")
+        parser.error("an activation height of at least 114 is required")
     auth = None
     if args.cookie_file:
         auth = "Basic " + base64.b64encode(args.cookie_file.read_bytes().strip()).decode()

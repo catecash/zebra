@@ -1,0 +1,4 @@
+project: zebra-state
+kind: breaking
+body: Switch Catecash mainnet difficulty adjustment from DigiShield to inherited NU7 at the coordinated activation height while preserving all earlier blocks' difficulty rule.
+time: 2026-12-01T08:55:03Z

@@ -26,10 +26,11 @@ pub const POW_MEDIAN_BLOCK_SPAN: usize = 11;
 
 /// Heights where Catecash returns to the inherited NU7 difficulty rule.
 ///
-/// Mainnet remains on its existing rule until the devnet and testnet cutovers
-/// have been validated and a separate mainnet activation height is released.
+/// The mainnet height is a release candidate until the devnet and testnet
+/// cutovers have been validated and the coordinated release is announced.
 const CATECASH_DEVNET_ZCASH_DIFFICULTY_HEIGHT: u32 = 26_000;
 const CATECASH_TESTNET_ZCASH_DIFFICULTY_HEIGHT: u32 = 27_000;
+const CATECASH_MAINNET_ZCASH_DIFFICULTY_HEIGHT: u32 = 26_500;
 
 fn uses_catecash_digishield(network: &Network, height: block::Height) -> bool {
     if height.0 < 2 {
@@ -39,7 +40,7 @@ fn uses_catecash_digishield(network: &Network, height: block::Height) -> bool {
     match network {
         Network::CatecashDevnet => height.0 < CATECASH_DEVNET_ZCASH_DIFFICULTY_HEIGHT,
         Network::CatecashTestnet => height.0 < CATECASH_TESTNET_ZCASH_DIFFICULTY_HEIGHT,
-        Network::CatecashMainnet => true,
+        Network::CatecashMainnet => height.0 < CATECASH_MAINNET_ZCASH_DIFFICULTY_HEIGHT,
         _ => false,
     }
 }
