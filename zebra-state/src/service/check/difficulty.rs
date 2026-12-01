@@ -30,7 +30,7 @@ pub const POW_MEDIAN_BLOCK_SPAN: usize = 11;
 /// cutovers have been validated and the coordinated release is announced.
 const CATECASH_DEVNET_ZCASH_DIFFICULTY_HEIGHT: u32 = 26_000;
 const CATECASH_TESTNET_ZCASH_DIFFICULTY_HEIGHT: u32 = 27_000;
-const CATECASH_MAINNET_ZCASH_DIFFICULTY_HEIGHT: u32 = 26_500;
+const CATECASH_MAINNET_ZCASH_DIFFICULTY_HEIGHT: u32 = 25_250;
 
 fn uses_catecash_digishield(network: &Network, height: block::Height) -> bool {
     if height.0 < 2 {

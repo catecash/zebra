@@ -173,7 +173,7 @@ fn catecash_networks_switch_to_nu7_difficulty_at_the_activation_height() {
 
     // The mainnet rule remains unchanged before its own release height.
     assert_eq!(
-        pow_adjustment_block_span(&Network::CatecashMainnet, block::Height(26_499)),
+        pow_adjustment_block_span(&Network::CatecashMainnet, block::Height(25_249)),
         2
     );
 }

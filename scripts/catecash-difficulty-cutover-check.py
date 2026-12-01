@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 ACTIVATIONS = {
     "catecash-devnet": 26_000,
     "catecash-testnet": 27_000,
-    "catecash-mainnet": 26_500,
+    "catecash-mainnet": 25_250,
 }
 POW_LIMITS = {
     "catecash-devnet": int("7fffff" + "00" * 29, 16),
