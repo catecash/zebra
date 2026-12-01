@@ -29,10 +29,10 @@ candidate checker. `cargo fmt --all -- --check` reported only an existing
 format difference in `zebra-chain/src/value_balance.rs`; the changed Rust
 files passed `rustfmt --check`.
 
-| Architecture | Local Docker image ID | Gzip archive SHA-256 |
-| --- | --- | --- |
-| ARM64 | `sha256:beb03fe19e9fe6508a6d4583cb74bd58c007833bae49a380f92843be1ed1980d` | `96bbaeb7cc8b3db9e3c7d679c4724c8598e5a96e16305aa29a6b3e64df75c783` |
-| AMD64 | `sha256:4b0f03341bc2f8efe336c17c076d4d1e4e79ecab2c76a7a6b5f23f7764fc308d` | `d8dc877826977bc83330b831f2ceebf2a45d7e7eba102d31d5d865741a8c116b` |
+| Architecture | Local Docker image ID | Gzip archive SHA-256 | Binary SHA-256 |
+| --- | --- | --- | --- |
+| ARM64 | `sha256:beb03fe19e9fe6508a6d4583cb74bd58c007833bae49a380f92843be1ed1980d` | `96bbaeb7cc8b3db9e3c7d679c4724c8598e5a96e16305aa29a6b3e64df75c783` | `c275060a85eb427c2dd49f9a5a50af8ccd83e20ce9a70a15201ac13711c819f8` |
+| AMD64 | `sha256:4b0f03341bc2f8efe336c17c076d4d1e4e79ecab2c76a7a6b5f23f7764fc308d` | `d8dc877826977bc83330b831f2ceebf2a45d7e7eba102d31d5d865741a8c116b` | `9f446a511b945d4e24a47257c012cb96854707fb5405d441dad47556c2a1eabc` |
 
 The ARM archive was transferred to miner 1, miner 2, and the wallet gateway;
 the AMD archive to miner 3, miner 4, and seed 1. Each destination archive
