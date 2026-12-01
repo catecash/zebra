@@ -1,10 +1,10 @@
 # Mainnet NU7 difficulty candidate rollout
 
-These unit and Compose files select the staged `mainnet-nu7-25250` image.
-They are **not installed on any host**. Height 25,250 is a candidate and must
-be rechecked against live mainnet and testnet tips before promotion. The
+These unit and Compose files select the `mainnet-nu7-25250` image.
+They were installed on all eight managed mainnet containers before activation.
+Height 25,250 has not yet been reached as of the rollout record below. The
 [candidate record](../../docs/catecash/mainnet-difficulty-upgrade-candidate.md)
-has source, image, archive, checksum, and staging evidence.
+has source, image, archive, checksum, rollout, and verification evidence.
 
 ## Gate before changing a running service
 
