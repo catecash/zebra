@@ -30,8 +30,22 @@ for identity, tip, peer, and post-activation checks.
   `grpc: Ready`. Both nodes and the public explorer subsequently reached
   height 24,034.
 
-These observations are before the difficulty activation heights. The live
-boundary tests and mainnet activation are still pending.
+## Live devnet cutover check (2026-12-01 UTC)
+
+At height 26,092, the independent difficulty checker passed on all three
+hosted devnet nodes. Each node verified 20 DigiShield headers before height
+26,000 and 20 inherited NU7 headers starting at height 26,000. All three
+agreed on activation block
+`02f8e21280293cf979ffc6583055dacd2522ba6d9b5514922dab53acd7087a78`,
+height 26,009 block
+`00c0a5738a525b5a6b7b72e945b0963ae2f8f0dae40335efbd017672aaa33a04`,
+and tip `038961fadea18564b45f4a3bb08bcb4dbd241272977b3dcaa64da21befd5108a`.
+The miner, peer, and verifier each had connected peers. This confirms the live
+devnet difficulty boundary and chain agreement; restart, reorg, and the other
+promotion checks in the cutover runbook still need separate evidence.
+
+Testnet had not reached its height 27,000 activation at the last check. Its
+live boundary test and mainnet activation remain pending.
 
 ## Local test evidence
 

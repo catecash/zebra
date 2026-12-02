@@ -1,0 +1,21 @@
+# Public Catecash mainnet miner on Google Cloud.
+[network]
+network = "CatecashMainnet"
+listen_addr = "0.0.0.0:34333"
+external_addr = "136.87.24.251:34333"
+initial_mainnet_peers = []
+initial_testnet_peers = ["2.31.179.185:34333", "2.31.190.23:34333", "78.18.11.188:34333"]
+peerset_initial_target_size = 4
+max_connections_per_ip = 2
+cache_dir = "/home/zebra/.cache/zebra"
+
+[state]
+cache_dir = "/home/zebra/.cache/zebra"
+
+[rpc]
+listen_addr = "127.0.0.1:34332"
+enable_cookie_auth = true
+
+[mining]
+miner_address = "CaQsR9AQzYnr3Yi1sN6bmVennN3VthZcLcs"
+internal_miner = true

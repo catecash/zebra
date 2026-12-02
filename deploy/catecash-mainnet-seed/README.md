@@ -38,3 +38,12 @@ RPC closed. Verify each public IP with a fresh Catecash mainnet P2P handshake
 and matching chain identity before including it in the default bootstrap list.
 The peer cache is under
 `/var/lib/catecash-mainnet-seed/zebra/network/*.peers` on the host.
+
+The Google Compute Engine node is documented in the
+[Compute Engine deployment record](google-compute-node-plan.md). Its
+[GCP-specific config](mainnet-gcp1.toml) enables internal mining to an
+existing controlled payout address after chain sync.
+For a new project or a second VM, use the
+[Terraform deployment guide](gcp/README.md) and
+[operator prompts](gcp/PROMPTS.md). The live VM predates Terraform; review
+its differences before importing it into Terraform state.
