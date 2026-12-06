@@ -20,6 +20,21 @@ ID. Verify **every** `blobs/sha256/*` member in the OCI archive by hashing its
 uncompressed contents and comparing it with its filename. Verify the archive
 hash after each transfer and the binary hash after import. Stop on any
 mismatch. Never select a running image by a mutable tag.
+Use `scripts/verify-catecash-image-archive.py` with the approved archive
+SHA-256 and host architecture before importing; it verifies every OCI blob or
+Docker layer against its content digest.
+
+The image source commit is `826453bc7`. Only the following artifacts are
+approved for this rollout; recheck every hash on the destination host:
+
+| Architecture | Archive SHA-256 | Binary SHA-256 | Builder image ID |
+| --- | --- | --- | --- |
+| ARM64 | `94d16aa741ad4574908c21f49db3a2b5554379ca73c74744daefd7d0f9d392c7` | `de9e1f99b66c0017d838b59de142b543216dfca065e8e7768fc55921247bf899` | `c894da25a2e03d8ffe91fd924b4a9f81f45708ff4fb12d10a62cfc88da186983` |
+| AMD64 | `5c4af4998cbf791dfe69026687c3f504166220e6d49cb1282d3b60659f40d210` | `9cb85b18f079dc08c5efcd6bd073698d32b9ffd929140c3f81d2a4c9314477ed` | `b59899ca6b1fd55685769ec2ae59d2ebe0c1b5f637087828fe58c5934bd1cff9` |
+
+Podman or Docker may assign a different imported image ID from the builder's
+ID after archive conversion. Record the destination's actual immutable ID
+only after the archive, blobs, architecture, binary hash and version all pass.
 
 ## Rolling order
 
