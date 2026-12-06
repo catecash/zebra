@@ -26,7 +26,7 @@ ARG CARGO_TARGET_DIR="${HOME}/target"
 
 # This stage prepares Zebra's build deps and captures build args as env vars.
 # rust:1.91.0-trixie
-FROM rust:${RUST_VERSION}-trixie@sha256:a0dba1c1b2c90585fc44421b55ddf8063323760dc644ba1d35f5b389ad3e8e14 AS deps
+FROM docker.io/library/rust:${RUST_VERSION}-trixie@sha256:a0dba1c1b2c90585fc44421b55ddf8063323760dc644ba1d35f5b389ad3e8e14 AS deps
 SHELL ["/bin/bash", "-xo", "pipefail", "-c"]
 
 # Make the build platform available as a variable
@@ -114,7 +114,7 @@ RUN apt-get -qq update && \
 ENV ROCKSDB_LIB_DIR="/usr/lib/"
 
 # Copy source code first to ensure consistent timestamps
-COPY --link --chown=${UID}:${GID} ./ ${HOME}
+COPY --chown=${UID}:${GID} ./ ${HOME}
 
 # Build Zebra test binaries using nextest, but don't run them.
 # This also copies the necessary binaries to /usr/local/bin.
@@ -136,9 +136,9 @@ RUN [ -n "${SHORT_SHA}" ] || unset SHORT_SHA; \
 # the blocks the tests sync: v6 transactions (version group ID 0xD884B698) were
 # introduced by NU6.3, so anything older than v0.5.0 stalls at the NU6.3
 # activation height and the lightwalletd tests time out.
-COPY --link --from=electriccoinco/lightwalletd:v0.5.3 /usr/local/bin/lightwalletd /usr/local/bin/
+COPY --from=electriccoinco/lightwalletd:v0.5.3 /usr/local/bin/lightwalletd /usr/local/bin/
 
-COPY --link --chown=${UID}:${GID} ./docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY --chown=${UID}:${GID} ./docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 ENTRYPOINT [ "entrypoint.sh", "test" ]
 CMD [ "cargo", "test" ]
@@ -173,6 +173,7 @@ ENV RUSTFLAGS="--remap-path-prefix=${HOME}=/zebra --remap-path-prefix=${CARGO_HO
 # target directory between the clean, the build and the copy. That only holds
 # against builds that also lock it, so the cache has its own `id` instead of
 # sharing one with builds that still use the shared mount of older Dockerfiles.
+# Do not mount over Cargo's home here; Podman must retain the base image's Cargo binary.
 RUN --mount=type=bind,source=tower-batch-control,target=tower-batch-control \
     --mount=type=bind,source=tower-fallback,target=tower-fallback \
     --mount=type=bind,source=zebra-chain,target=zebra-chain \
@@ -190,7 +191,6 @@ RUN --mount=type=bind,source=tower-batch-control,target=tower-batch-control \
     --mount=type=bind,source=Cargo.toml,target=Cargo.toml \
     --mount=type=bind,source=Cargo.lock,target=Cargo.lock \
     --mount=type=cache,id=zebra-release-target,target=${CARGO_TARGET_DIR},sharing=locked \
-    --mount=type=cache,target=${CARGO_HOME} \
     [ -n "${SHORT_SHA}" ] && export SHORT_SHA="${SHORT_SHA}" || true; \
     # Clean the production crates mounted above; zebra-fuzz/fuzz is mounted
     # for workspace discovery but is not built by --package zebrad.
@@ -205,7 +205,7 @@ RUN --mount=type=bind,source=tower-batch-control,target=tower-batch-control \
 # This stage starts from scratch using Debian and copies the built zebrad binary
 # from the `release` stage along with other binaries and files.
 # debian:trixie-slim
-FROM debian:trixie-slim@sha256:28de0877c2189802884ccd20f15ee41c203573bd87bb6b883f5f46362d24c5c2 AS runtime
+FROM docker.io/library/debian:trixie-slim@sha256:28de0877c2189802884ccd20f15ee41c203573bd87bb6b883f5f46362d24c5c2 AS runtime
 
 ARG FEATURES
 ENV FEATURES=${FEATURES}
@@ -256,8 +256,8 @@ RUN chown -R ${UID}:${GID} ${HOME}
 # User with UID=${UID} is created above and used via setpriv in entrypoint.sh.
 # setpriv is part of util-linux, already included in debian:trixie-slim.
 
-COPY --link --from=release /usr/local/bin/zebrad /usr/local/bin/
-COPY --link --chown=${UID}:${GID} ./docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY --from=release /usr/local/bin/zebrad /usr/local/bin/
+COPY --chown=${UID}:${GID} ./docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 ENTRYPOINT [ "entrypoint.sh" ]
 CMD ["zebrad"]

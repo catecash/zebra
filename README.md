@@ -4,20 +4,20 @@
 
 [Get started with Codex](CODEX.md): installation, credentials, launch, and monitoring.
 
-> **Catecash development fork:** This repository is based on Zebra. The
-> [Catecash identity and network plan](docs/catecash/identity.md) defines the
-> proposed CATE coin, a dedicated devnet, and a
-> [local-only mainnet candidate](docs/catecash/mainnet-candidate-rehearsal.md).
-> Both profiles have separate genesis blocks and network identifiers while
-> retaining Equihash and other inherited consensus rules. The candidate is not
-> a public release or a live Catecash chain. Run the
-> [Catecash devnet profile](configs/catecash-devnet.toml) or the
-> [mainnet candidate profile](configs/catecash-mainnet-candidate.toml) explicitly;
-> the upstream defaults below connect to Zcash.
+> **Catecash node fork:** This repository is based on Zebra. Catecash mainnet,
+> testnet, and devnet use separate genesis blocks and network identifiers. On
+> mainnet, the difficulty rule changed at block 25,250 from one-block
+> DigiShield to the inherited NU7 averaging rule. A node built from a commit
+> before this change cannot follow the current mainnet. Use the
+> [Catecash mainnet profile](configs/catecash-mainnet-candidate.toml) explicitly; the
+> upstream defaults below connect to Zcash. See the
+> [difficulty cutover runbook](docs/catecash/zcash-difficulty-cutover.md) for
+> the activation rule and verification steps.
 
 The [chain and privacy implementation contract](docs/catecash/chain-and-privacy.md)
-tracks the genesis, consensus, address, and shielded transaction work required
-before a Catecash blockchain can operate.
+records Catecash's network-specific consensus and wallet boundaries. Public
+mainnet peer access is still managed; a compatible binary alone does not grant
+a miner a peer connection.
 
 ![Zebra logotype](https://zfnd.org/wp-content/uploads/2022/03/zebra-logotype.png)
 
