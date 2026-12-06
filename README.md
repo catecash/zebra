@@ -18,6 +18,11 @@ records Catecash's network-specific consensus and wallet boundaries. Public
 mainnet peer access is still managed; a compatible binary alone does not grant
 a miner a peer connection.
 
+The [proposed wCATE node consensus plan](docs/catecash/wcate-node-consensus-plan.md)
+describes a future, inactive native CATE wrapper design. No WRAP/UNWRAP consensus
+rules or activation are implemented. Ordinary CATE-20 token interpretation remains
+outside node consensus.
+
 ![Zebra logotype](https://zfnd.org/wp-content/uploads/2022/03/zebra-logotype.png)
 
 ---
