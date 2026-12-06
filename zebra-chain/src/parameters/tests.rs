@@ -67,7 +67,7 @@ fn catecash_mainnet_candidate_identity_is_separate() {
         network.checkpoint_list().hash(block::Height::MIN),
         Some(network.genesis_hash())
     );
-    assert_eq!(network.checkpoint_list().max_height(), block::Height(20000));
+    assert_eq!(network.checkpoint_list().max_height(), block::Height(29006));
     assert_eq!(
         network
             .checkpoint_list()
@@ -75,6 +75,14 @@ fn catecash_mainnet_candidate_identity_is_separate() {
             .unwrap()
             .to_string(),
         "001506288c871c1b980d867052de8253caac04a57ffb8b2b549a61912f472fcb"
+    );
+    assert_eq!(
+        network
+            .checkpoint_list()
+            .hash(block::Height(29006))
+            .unwrap()
+            .to_string(),
+        "002019dc3d0b7734ca4414c347e2ae2e632b3b99b1c4036fd17abd06ebc0a39a"
     );
     assert_eq!(NetworkUpgrade::current(&network, block::Height(1)), Nu7);
     assert_eq!(
