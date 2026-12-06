@@ -69,3 +69,33 @@ The source, archive, layer, binary, backup, staged restart and chain checks
 follow the same procedure used on devnet and testnet. Production additionally
 requires the already-live mainnet NU7 rule, its audited 29,006 checkpoint,
 both host architectures, the public seed containers and the wallet gateway.
+
+## Rollout record
+
+The ARM and AMD64 archives above passed whole-file SHA-256, all OCI blob
+digests, architecture, binary hash and version checks before import on every
+destination. ARM images imported with immutable ID
+`9c6a47094ce6b06d482ec359e184f1c80e0e647645966f3641705195e02a84b8`;
+AMD64 images use immutable ID
+`b59899ca6b1fd55685769ec2ae59d2ebe0c1b5f637087828fe58c5934bd1cff9`.
+The four miners, wallet gateway Zebra and three public seeds now run those IDs.
+Each host retained its previous service or Compose file, config and stopped
+state under `/var/backups/catecash/mainnet-29006-20261205/`.
+
+Each restarted RPC node logged `max_checkpoint_height=Height(29006)` and
+returned the expected genesis and audited checkpoint hash. The independent
+difficulty checker passed 20 DigiShield headers before height 25,250 and 20
+NU7 headers from that height on all five RPC nodes. After all eight container
+changes, the five RPC nodes agreed at height 39,607 on block
+`00a44d30454636eb5de4babbc1a60b6c9167a3a33de7c4526548435519db4c0d`.
+All had peers. Miner logs showed accepted new blocks, including new blocks
+mined locally by miners 2, 3 and 4. One miner was briefly one block behind
+during propagation and then reached the common tip.
+
+The gateway's Zaino service restarted after Zebra and reported chain and gRPC
+ready. A public `GetLightdInfo` call returned gRPC status 0, the browser
+gateway `/status` returned `catecash-mainnet` and the expected genesis, and
+the public explorer advanced on the same chain. All three seed containers
+initialized checkpoint 29,006 and their public P2P ports accepted TCP
+connections. The mining hosts' payout settings and existing secret mounts were
+not changed.
