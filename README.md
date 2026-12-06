@@ -9,8 +9,7 @@
 > mainnet, the difficulty rule changed at block 25,250 from one-block
 > DigiShield to the inherited NU7 averaging rule. A node built from a commit
 > before this change cannot follow the current mainnet. Use the
-> [Catecash mainnet profile](configs/catecash-mainnet-candidate.toml) explicitly; the
-> upstream defaults below connect to Zcash. See the
+> [Catecash mainnet profile](configs/catecash-mainnet-candidate.toml) explicitly. See the
 > [difficulty cutover runbook](docs/catecash/zcash-difficulty-cutover.md) for
 > the activation rule and verification steps.
 
@@ -44,25 +43,67 @@ a miner a peer connection.
 
 ## Getting Started
 
-You can run Zebra using our [Docker
-image](https://hub.docker.com/r/zfnd/zebra/tags) or you can install it manually.
+Build this Catecash fork from this repository or install it manually. The
+upstream `zfnd/zebra` image and its default configuration connect to Zcash.
 
 ### Docker
 
-This command will run our latest release, and sync it to the tip:
+For a fresh Catecash mainnet node on Linux, clone this repository and build its
+runtime image. The `internal-miner` feature is required for CPU mining:
 
 ```sh
-docker run -d \
-  --name zebra \
-  -p 8233:8233 \
-  -v zebrad-cache:/home/zebra/.cache/zebra \
-  zfnd/zebra:latest
+git clone https://github.com/catecash/zebra.git
+cd zebra
+docker build --target runtime --build-arg FEATURES=internal-miner \
+  -f docker/Dockerfile -t catecash-zebra:local .
 ```
 
-The `-p 8233:8233` flag exposes the P2P port so other Zcash nodes can connect to
-yours, and `-v` persists the chain state across restarts (use port `18233` for
-Testnet). For more information, read our [Docker
-documentation](https://zebra.zfnd.org/user/docker.html).
+Create `$HOME/catecash-mainnet.toml` outside the repository with the following
+settings. Replace the payout placeholder with a **public Catecash address you
+control**. The public bootstrap address and TCP port are documented in the
+[mainnet seed guide](deploy/catecash-mainnet-seed/README.md). This custom
+mainnet uses [`initial_testnet_peers`](configs/catecash-mainnet-candidate-hosted-1.toml)
+for its bootstrap list. Never place a private key in the config or image.
+
+```toml
+[network]
+network = "CatecashMainnet"
+listen_addr = "127.0.0.1:34333"
+initial_mainnet_peers = []
+initial_testnet_peers = ["2.31.179.185:34333"]
+peerset_initial_target_size = 1
+cache_dir = false
+
+[state]
+cache_dir = "/home/zebra/.cache/zebra"
+
+[rpc]
+listen_addr = "127.0.0.1:34332"
+enable_cookie_auth = true
+
+[mining]
+miner_address = "REPLACE_WITH_YOUR_PUBLIC_CATECASH_ADDRESS"
+internal_miner = true
+```
+
+Keep the state outside the Docker build context, then start the container
+with the config mounted read-only:
+
+```sh
+mkdir -p "$HOME/catecash-state"
+docker run -d --name catecash-mainnet --network host \
+  -v "$HOME/catecash-mainnet.toml:/etc/catecash-mainnet.toml:ro" \
+  -v "$HOME/catecash-state:/home/zebra/.cache/zebra" \
+  -e CONFIG_FILE_PATH=/etc/catecash-mainnet.toml \
+  catecash-zebra:local
+docker logs -f catecash-mainnet
+```
+
+Allow outbound TCP 34333 and confirm a Catecash mainnet peer connection,
+matching genesis and chain tip before treating a mined block as accepted.
+Public mainnet peer access is managed; a successful build alone does not
+guarantee the node can join. The [mainnet deployment guide](docs/catecash/mainnet-hosted-candidate.md)
+describes mining and payout considerations.
 
 ### Manual Install
 
