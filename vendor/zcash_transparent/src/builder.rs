@@ -558,10 +558,12 @@ impl TransparentBuilder {
         data: &[u8],
         max_payload_bytes: usize,
     ) -> Result<(), Error> {
-        if data.len() > max_payload_bytes {
+        const MAX_SCRIPT_ELEMENT_BYTES: usize = 520;
+        let limit = max_payload_bytes.min(MAX_SCRIPT_ELEMENT_BYTES);
+        if data.len() > limit {
             return Err(Error::NullDataTooLong {
                 actual: data.len(),
-                limit: max_payload_bytes,
+                limit,
             });
         }
 
@@ -916,6 +918,13 @@ mod tests {
             Err(Error::NullDataTooLong {
                 actual: 81,
                 limit: 80
+            })
+        );
+        assert_eq!(
+            builder.add_null_data_output_with_limit(&[b'A'; 521], 600),
+            Err(Error::NullDataTooLong {
+                actual: 521,
+                limit: 520
             })
         );
     }
