@@ -1332,6 +1332,17 @@ impl<P: consensus::Parameters, U> Builder<P, U> {
             .map_err(Error::TransparentBuild)
     }
 
+    /// Adds null data under a caller-selected payload limit that must comply with network policy.
+    pub fn add_transparent_null_data_output_with_limit<FE>(
+        &mut self,
+        data: &[u8],
+        max_payload_bytes: usize,
+    ) -> Result<(), Error<FE>> {
+        self.transparent_builder
+            .add_null_data_output_with_limit(data, max_payload_bytes)
+            .map_err(Error::TransparentBuild)
+    }
+
     /// Returns the sum of the transparent, Sapling, Orchard, Ironwood, and any
     /// experimental ZIP 233 value balances.
     fn value_balance(&self) -> Result<ZatBalance, BalanceError> {
