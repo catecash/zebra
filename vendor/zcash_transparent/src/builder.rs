@@ -548,12 +548,22 @@ impl TransparentBuilder {
 
     /// Adds a zero-value "null data" (OP_RETURN) output containing the given data.
     pub fn add_null_data_output(&mut self, data: &[u8]) -> Result<(), Error> {
-        // Check 80 bytes limit.
         const MAX_OP_RETURN_RELAY_BYTES: usize = 80;
-        if data.len() > MAX_OP_RETURN_RELAY_BYTES {
+        self.add_null_data_output_with_limit(data, MAX_OP_RETURN_RELAY_BYTES)
+    }
+
+    /// Adds null data under a caller-selected payload limit that must comply with network policy.
+    pub fn add_null_data_output_with_limit(
+        &mut self,
+        data: &[u8],
+        max_payload_bytes: usize,
+    ) -> Result<(), Error> {
+        const MAX_SCRIPT_ELEMENT_BYTES: usize = 520;
+        let limit = max_payload_bytes.min(MAX_SCRIPT_ELEMENT_BYTES);
+        if data.len() > limit {
             return Err(Error::NullDataTooLong {
                 actual: data.len(),
-                limit: MAX_OP_RETURN_RELAY_BYTES,
+                limit,
             });
         }
 
@@ -886,6 +896,38 @@ mod tests {
 
     /// The pubkey hash of the P2PKH address that the tests pay. Its value is arbitrary.
     const RECIPIENT_PUBKEY_HASH: [u8; 20] = [0x11; 20];
+
+    #[test]
+    fn catecash_typed_payload_uses_bounded_pushdata1() {
+        let mut builder = TransparentBuilder::empty();
+        let data = vec![b'A'; 106];
+        builder.add_null_data_output_with_limit(&data, 106).unwrap();
+        let script = builder.outputs()[0].script_pubkey().0.0.as_slice();
+        assert_eq!(&script[..3], &[0x6a, 0x4c, 106]);
+        assert_eq!(&script[3..], data.as_slice());
+        assert_eq!(script.len(), 109);
+        assert_eq!(
+            builder.add_null_data_output_with_limit(&[b'A'; 107], 106),
+            Err(Error::NullDataTooLong {
+                actual: 107,
+                limit: 106
+            })
+        );
+        assert_eq!(
+            builder.add_null_data_output(&[b'A'; 81]),
+            Err(Error::NullDataTooLong {
+                actual: 81,
+                limit: 80
+            })
+        );
+        assert_eq!(
+            builder.add_null_data_output_with_limit(&[b'A'; 521], 600),
+            Err(Error::NullDataTooLong {
+                actual: 521,
+                limit: 520
+            })
+        );
+    }
 
     // Helper that takes a key to create distinct inputs.
     fn new_p2pkh_spend_with_key(
